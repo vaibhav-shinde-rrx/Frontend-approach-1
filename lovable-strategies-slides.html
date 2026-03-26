@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lovable + Cursor + Speckit — UI Development Strategies</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --accent1: #7c6af7;
+    --accent2: #3ecfb0;
+    --accent3: #f0883e;
+    --accent4: #e85d7a;
+    --s1: #7c6af7;
+    --s2: #3ecfb0;
+    --s3: #f0883e;
+    --s4: #e85d7a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    z-index: 100;
+    flex-shrink: 0;
+  }
+
+  .nav-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-brand span {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent1);
+    box-shadow: 0 0 12px var(--accent1);
+  }
+
+  .slide-pills {
+    display: flex;
+    gap: 6px;
+  }
+
+  .pill {
+    width: 32px; height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .pill.active { background: var(--accent1); box-shadow: 0 0 8px var(--accent1); }
+  .pill.s1 { --pc: var(--s1); }
+  .pill.s2 { --pc: var(--s2); }
+  .pill.s3 { --pc: var(--s3); }
+  .pill.s4 { --pc: var(--s4); }
+  .pill.strategy-active { background: var(--pc) !important; box-shadow: 0 0 8px var(--pc); }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .slide-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .btn-nav {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .btn-nav:hover { border-color: var(--accent1); color: var(--accent1); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* SLIDE AREA */
+  .slide-area {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    padding: 40px 48px;
+    overflow-y: auto;
+    animation: fadeIn 0.4s ease;
+  }
+  .slide.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* BOTTOM NAV */
+  .bottom-bar {
+    padding: 12px 32px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .strategy-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .stab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .stab.s1:hover, .stab.s1.active { border-color: var(--s1); color: var(--s1); background: rgba(124,106,247,0.1); }
+  .stab.s2:hover, .stab.s2.active { border-color: var(--s2); color: var(--s2); background: rgba(62,207,176,0.1); }
+  .stab.s3:hover, .stab.s3.active { border-color: var(--s3); color: var(--s3); background: rgba(240,136,62,0.1); }
+  .stab.s4:hover, .stab.s4.active { border-color: var(--s4); color: var(--s4); background: rgba(232,93,122,0.1); }
+
+  .hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ============ SLIDE CONTENT STYLES ============ */
+
+  /* TITLE SLIDE */
+  .title-slide {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100%;
+  }
+
+  .title-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 32px;
+    width: fit-content;
+  }
+  .title-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .title-h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  .title-h1 .hl {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .title-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 580px;
+    line-height: 1.6;
+    margin-bottom: 48px;
+  }
+
+  .tool-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+  .chip {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    background: var(--surface2);
+  }
+  .chip.c1 { border-color: var(--s1); color: var(--s1); }
+  .chip.c2 { border-color: var(--s2); color: var(--s2); }
+  .chip.c3 { border-color: var(--s3); color: var(--s3); }
+  .chip.c4 { border-color: var(--s4); color: var(--s4); }
+
+  .strategy-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .scard {
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .scard:hover { transform: translateY(-2px); }
+  .scard.c1 { border-color: rgba(124,106,247,0.4); }
+  .scard.c2 { border-color: rgba(62,207,176,0.4); }
+  .scard.c3 { border-color: rgba(240,136,62,0.4); }
+  .scard.c4 { border-color: rgba(232,93,122,0.4); }
+
+  .scard-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .scard.c1 .scard-num { color: var(--s1); }
+  .scard.c2 .scard-num { color: var(--s2); }
+  .scard.c3 .scard-num { color: var(--s3); }
+  .scard.c4 .scard-num { color: var(--s4); }
+
+  .scard-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .scard-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* GENERIC SLIDE HEADER */
+  .slide-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+  .slide-badge {
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    border: 1px solid;
+    white-space: nowrap;
+    margin-top: 6px;
+  }
+  .slide-h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.1;
+  }
+  .slide-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* OVERVIEW GRID */
+  .overview-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .info-card {
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+  .info-card-label {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .info-card-value {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 24px 0;
+    padding: 20px;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .fnode {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    white-space: nowrap;
+  }
+  .farrow {
+    padding: 0 8px;
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  /* SECTION HEADER */
+  .sec-label {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+  .sec-label:first-child { margin-top: 0; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a8b4c8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* PRO CON */
+  .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .pc-box { padding: 16px 20px; border-radius: 10px; }
+  .pc-box.pros { background: rgba(62,207,176,0.07); border: 1px solid rgba(62,207,176,0.2); }
+  .pc-box.cons { background: rgba(240,136,62,0.07); border: 1px solid rgba(240,136,62,0.2); }
+  .pc-title { font-size: 11px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .pc-box.pros .pc-title { color: var(--s2); }
+  .pc-box.cons .pc-title { color: var(--s3); }
+  .pc-item { font-size: 13px; margin-bottom: 6px; display: flex; gap: 8px; line-height: 1.4; }
+  .pc-item::before { content: ''; flex-shrink: 0; width: 5px; height: 5px; border-radius: 50%; margin-top: 6px; }
+  .pc-box.pros .pc-item::before { background: var(--s2); }
+  .pc-box.cons .pc-item::before { background: var(--s3); }
+
+  /* BIG STAT */
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-box {
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    text-align: center;
+  }
+  .stat-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 32px; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* COMPARISON SLIDE */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .ccard {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .ccard-header {
+    padding: 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .ccard.c1 .ccard-header { background: rgba(124,106,247,0.15); border-bottom: 1px solid rgba(124,106,247,0.3); color: var(--s1); }
+  .ccard.c2 .ccard-header { background: rgba(62,207,176,0.12); border-bottom: 1px solid rgba(62,207,176,0.3); color: var(--s2); }
+  .ccard.c3 .ccard-header { background: rgba(240,136,62,0.12); border-bottom: 1px solid rgba(240,136,62,0.3); color: var(--s3); }
+  .ccard.c4 .ccard-header { background: rgba(232,93,122,0.12); border-bottom: 1px solid rgba(232,93,122,0.3); color: var(--s4); }
+  .ccard-body { padding: 14px; font-size: 12px; line-height: 1.5; }
+  .ccard-row { margin-bottom: 10px; }
+  .ccard-row-label { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; margin-bottom: 3px; }
+
+  /* HORIZONTAL METER */
+  .meter-row { margin-bottom: 12px; }
+  .meter-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+  .meter-label span:last-child { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .meter-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+  /* DECISION SLIDE */
+  .decision-q {
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    margin-bottom: 16px;
+  }
+  .dq-q { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+  .dq-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dq-opt {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dq-opt .arrow { font-size: 10px; color: var(--muted); }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tag.s1 { background: rgba(124,106,247,0.15); color: var(--s1); }
+  .tag.s2 { background: rgba(62,207,176,0.12); color: var(--s2); }
+  .tag.s3 { background: rgba(240,136,62,0.12); color: var(--s3); }
+  .tag.s4 { background: rgba(232,93,122,0.12); color: var(--s4); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  /* CHECKMARKS */
+  .check-list { list-style: none; }
+  .check-list li { display: flex; gap: 10px; margin-bottom: 8px; font-size: 13px; line-height: 1.4; }
+  .check-list li::before { content: '✓'; flex-shrink: 0; color: var(--accent2); font-weight: 700; }
+
+  /* SPEC BLOCK */
+  .spec-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .spec-line { display: flex; gap: 12px; }
+  .spec-key { color: var(--accent1); font-family: 'JetBrains Mono', monospace; min-width: 160px; }
+  .spec-val { color: var(--text); }
+
+  /* ACCENT COLORS per strategy */
+  .c1 .slide-h2 span, .s1-accent { color: var(--s1); }
+  .c2 .slide-h2 span, .s2-accent { color: var(--s2); }
+  .c3 .slide-h2 span, .s3-accent { color: var(--s3); }
+  .c4 .slide-h2 span, .s4-accent { color: var(--s4); }
+
+  /* gradient bar */
+  .gbar { height: 3px; border-radius: 2px; margin-bottom: 32px; }
+  .gbar.s1 { background: linear-gradient(90deg, var(--s1), transparent); }
+  .gbar.s2 { background: linear-gradient(90deg, var(--s2), transparent); }
+  .gbar.s3 { background: linear-gradient(90deg, var(--s3), transparent); }
+  .gbar.s4 { background: linear-gradient(90deg, var(--s4), transparent); }
+
+  /* MIGRATION PATH */
+  .migration {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 20px;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .mig-node {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+  }
+  .mig-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .mig-desc { font-size: 11px; color: var(--muted); }
+  .mig-arrow { color: var(--muted); font-size: 24px; padding: 0 4px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-brand">
+    <span></span>
+    UI Dev Standardization
+  </div>
+  <div class="slide-pills" id="pills"></div>
+  <div class="nav-controls">
+    <span class="slide-counter" id="counter">1 / 14</span>
+    <button class="btn-nav" id="btnPrev" onclick="prevSlide()">←</button>
+    <button class="btn-nav" id="btnNext" onclick="nextSlide()">→</button>
+  </div>
+</div>
+
+<!-- SLIDES -->
+<div class="slide-area">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide active" data-slide="1">
+    <div class="title-slide">
+      <div class="title-tag"><span class="dot"></span> Brainstorming → Standardized Workflow</div>
+      <h1 class="title-h1">Lovable + Cursor<br><span class="hl">+ GitHub Speckit</span></h1>
+      <p class="title-sub">4 end-to-end strategies for standardizing frontend UI development across your team — from fast prototyping to enterprise-grade consistency.</p>
+      <div class="tool-chips">
+        <div class="chip c1">Lovable</div>
+        <div class="chip c2">Cursor</div>
+        <div class="chip c3">GitHub Speckit</div>
+        <div class="chip c4">Design System</div>
+        <div class="chip">design_system.md</div>
+        <div class="chip">shadcn / @org/ui</div>
+      </div>
+      <div class="strategy-grid">
+        <div class="scard c1" onclick="goToSlide(3)">
+          <div class="scard-num">S1</div>
+          <div class="scard-title">Lovable Heavy</div>
+          <div class="scard-desc">Fast track, minimal setup, direct UI port</div>
+        </div>
+        <div class="scard c2" onclick="goToSlide(5)">
+          <div class="scard-num">S2</div>
+          <div class="scard-title">Balanced</div>
+          <div class="scard-desc">Design system enforced, component catalog</div>
+        </div>
+        <div class="scard c3" onclick="goToSlide(7)">
+          <div class="scard-num">S3</div>
+          <div class="scard-title">Strict System</div>
+          <div class="scard-desc">Org library, CI enforcement, reference only</div>
+        </div>
+        <div class="scard c4" onclick="goToSlide(9)">
+          <div class="scard-num">S4</div>
+          <div class="scard-title">Unified Monorepo</div>
+          <div class="scard-desc">All truth in one repo, structural alignment</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: SOURCE OF TRUTH -->
+  <div class="slide" data-slide="2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-h2">Defining <span style="background:linear-gradient(135deg,var(--accent1),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Source of Truth</span></div>
+        <div class="slide-sub">Before choosing a strategy, agree on what each layer owns. Mixing them without naming them causes drift.</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-label">The 4 Layers of Truth</div>
+    <table class="data-table" style="margin-bottom:24px">
+      <thead>
+        <tr><th>Layer</th><th>What it owns</th><th>Who controls it</th><th>In your setup</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag s1">Visual / UX</span></td>
+          <td>Layout, spacing, micro-interactions, copy</td>
+          <td>Lovable (guided)</td>
+          <td>Lovable + design_system.md</td>
+        </tr>
+        <tr>
+          <td><span class="tag s2">Component API</span></td>
+          <td>Props, variants, accessibility, composition</td>
+          <td>@org/ui or @/components/ui</td>
+          <td>shadcn-based component library</td>
+        </tr>
+        <tr>
+          <td><span class="tag s3">Token</span></td>
+          <td>Colors, type scale, radii, motion</td>
+          <td>Design system file</td>
+          <td>HSL CSS vars, 8px grid, Inter</td>
+        </tr>
+        <tr>
+          <td><span class="tag s4">Behavioral</span></td>
+          <td>Routing, data loading, validation, permissions</td>
+          <td>Product app + Speckit</td>
+          <td>React + FastAPI + Cursor</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="sec-label">Key Principle</div>
+    <div style="padding:20px;border-radius:12px;background:rgba(124,106,247,0.08);border:1px solid rgba(124,106,247,0.25);">
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Treat Lovable as visual reference, not behavioral source of truth</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;">Lovable doesn't know your backend, real data, auth, or business logic. It generates UI — you wire the real behavior. Design system controls consistency; Lovable generates ideas within that system.</div>
+    </div>
+    <div class="pros-cons" style="margin-top:24px">
+      <div class="pc-box pros">
+        <div class="pc-title">Lovable is good at</div>
+        <div class="pc-item">Generating visually polished UI fast</div>
+        <div class="pc-item">Layout and composition decisions</div>
+        <div class="pc-item">Consistent aesthetics from a prompt</div>
+      </div>
+      <div class="pc-box cons">
+        <div class="pc-title">Lovable is not good at</div>
+        <div class="pc-item">Real API integration</div>
+        <div class="pc-item">Auth, permissions, validation</div>
+        <div class="pc-item">Following your exact component library</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: S1 OVERVIEW -->
+  <div class="slide" data-slide="3">
+    <div class="gbar s1"></div>
+    <div class="slide-header">
+      <div class="slide-badge" style="border-color:var(--s1);color:var(--s1)">Strategy 1</div>
+      <div>
+        <div class="slide-h2" style="color:var(--s1)">Lovable-Heavy<br><span style="color:var(--text);font-size:0.7em">Fast Track</span></div>
+        <div class="slide-sub">Lovable output used near-directly. Minimal setup. Best for early features, prototypes, small teams.</div>
+      </div>
+    </div>
+    <div class="three-col" style="margin-bottom:24px">
+      <div class="info-card">
+        <div class="info-card-label">Setup Cost</div>
+        <div class="info-card-value" style="color:var(--s2)">Low</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Consistency</div>
+        <div class="info-card-value" style="color:var(--s3)">Medium</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Best Team Size</div>
+        <div class="info-card-value">1 – 4 devs</div>
+      </div>
+    </div>
+    <div class="sec-label">Design System Context → Lovable</div>
+    <div class="code-block">Mechanism: Single design_system.md
+— Paste in every Lovable session
+— Colors: HSL CSS variables only (NEVER raw hex)
+— Imports: @/components/ui/{component}
+— Spacing: 8px grid
+— Same file lives at repo root for Cursor</div>
+    <div class="sec-label" style="margin-top:20px">Repo Structure</div>
+    <div class="code-block">org/product-app/
+  ├── lovable-reference/      ← auto-synced Lovable output
+  │    ├── orders/
+  │    └── dashboard/
+  ├── apps/product/src/       ← real app code
+  └── design_system.md        ← shared context</div>
+    <div class="pros-cons">
+      <div class="pc-box pros">
+        <div class="pc-title">Strengths</div>
+        <div class="pc-item">Fastest path from idea to working UI</div>
+        <div class="pc-item">Minimal tooling setup</div>
+        <div class="pc-item">Works great for solo or small teams</div>
+      </div>
+      <div class="pc-box cons">
+        <div class="pc-title">Risks</div>
+        <div class="pc-item">Lovable output may drift from design system</div>
+        <div class="pc-item">Relies on developer discipline</div>
+        <div class="pc-item">Harder to scale past 4–5 devs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: S1 FLOW -->
+  <div class="slide" data-slide="4">
+    <div class="gbar s1"></div>
+    <div class="slide-h2" style="margin-bottom:8px;color:var(--s1)">S1 — End-to-End Flow</div>
+    <div class="slide-sub" style="margin-bottom:28px">How a feature goes from idea to production in the Lovable-Heavy approach</div>
+
+    <div class="flow">
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s1);color:var(--s1)">PM Brief</div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Lovable<br><span style="font-size:10px;color:var(--muted)">+ design_system.md</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Push to<br><span style="font-size:10px;color:var(--muted)">org/lovable-ui</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">GitHub Action<br><span style="font-size:10px;color:var(--muted)">auto PR</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">lovable-reference/<br><span style="font-size:10px;color:var(--muted)">updated in product repo</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s2);color:var(--s2)">Speckit Task</div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Cursor builds<br><span style="font-size:10px;color:var(--muted)">ports + wires API</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s2);color:var(--s2)">PR + Deploy</div></div>
+    </div>
+
+    <div class="sec-label">Speckit Task Template</div>
+    <div class="spec-block">
+      <div class="spec-line"><span class="spec-key">Feature:</span><span class="spec-val">Orders Page</span></div>
+      <div class="spec-line"><span class="spec-key">UI Reference:</span><span class="spec-val">lovable-reference/orders/</span></div>
+      <div class="spec-line"><span class="spec-key">Design System:</span><span class="spec-val">design_system.md (v1)</span></div>
+      <div class="spec-line"><span class="spec-key">Components Allowed:</span><span class="spec-val">Button, Table, Badge, Card</span></div>
+      <div class="spec-line"><span class="spec-key">Out of scope:</span><span class="spec-val">No real API yet — use mock data</span></div>
+      <div class="spec-line"><span class="spec-key">Acceptance:</span><span class="spec-val">Matches lovable-reference spacing · HSL tokens only · Keyboard accessible</span></div>
+    </div>
+
+    <div class="sec-label" style="margin-top:20px">Cursor Task Breakdown (4 Steps)</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div class="info-card"><div class="info-card-label">Step 1</div><div style="font-size:13px">Copy layout shell from lovable-reference/</div></div>
+      <div class="info-card"><div class="info-card-label">Step 2</div><div style="font-size:13px">Replace hardcoded styles with design tokens</div></div>
+      <div class="info-card"><div class="info-card-label">Step 3</div><div style="font-size:13px">Wire real backend API endpoints</div></div>
+      <div class="info-card"><div class="info-card-label">Step 4</div><div style="font-size:13px">Add loading, error states (not in Lovable)</div></div>
+    </div>
+
+    <div class="sec-label" style="margin-top:20px">Sync Strategy</div>
+    <div class="two-col">
+      <div class="info-card">
+        <div class="info-card-label">New screens</div>
+        <div style="font-size:13px">Immediate auto-PR on Lovable push</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Small tweaks</div>
+        <div style="font-size:13px">Weekly batch sync (every Monday)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: S2 OVERVIEW -->
+  <div class="slide" data-slide="5">
+    <div class="gbar s2"></div>
+    <div class="slide-header">
+      <div class="slide-badge" style="border-color:var(--s2);color:var(--s2)">Strategy 2</div>
+      <div>
+        <div class="slide-h2" style="color:var(--s2)">Balanced<br><span style="color:var(--text);font-size:0.7em">Design System Enforced</span></div>
+        <div class="slide-sub">Design system = visual source of truth. Lovable is a guided reference. Components enforced. Best for growing teams.</div>
+      </div>
+    </div>
+    <div class="three-col" style="margin-bottom:24px">
+      <div class="info-card">
+        <div class="info-card-label">Setup Cost</div>
+        <div class="info-card-value" style="color:var(--s3)">Medium</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Consistency</div>
+        <div class="info-card-value" style="color:var(--s2)">High</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Best Team Size</div>
+        <div class="info-card-value">3 – 10 devs</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="sec-label">Design System Context → Lovable (2 files)</div>
+        <div class="code-block" style="font-size:11px">1. design_system.md
+   Colors: HSL only · Spacing: 8px grid
+   Imports: @/components/ui/{component}
+
+2. component_catalog.md
+   Per-component: props, variants, do/don't
+   Example:
+   ## Button
+   Import: @/components/ui/button
+   Variants: default|destructive|outline|ghost
+   DO: &lt;Button variant="outline"&gt;Cancel&lt;/Button&gt;
+   DON'T: &lt;button style={{color:'#ff0'...}}&gt;</div>
+      </div>
+      <div>
+        <div class="sec-label">Repo Structure (Git Subtree)</div>
+        <div class="code-block" style="font-size:11px">org/product-app/ (monorepo)
+  ├── apps/
+  │    ├── product/src/features/   ← real code
+  │    └── ui-reference/           ← git subtree
+  │         ├── orders/
+  │         └── dashboard/
+  ├── packages/ui/                 ← components
+  └── docs/
+       ├── design_system.md
+       └── component_catalog.md</div>
+      </div>
+    </div>
+    <div class="pros-cons">
+      <div class="pc-box pros">
+        <div class="pc-title">Strengths</div>
+        <div class="pc-item">Strong design consistency across team</div>
+        <div class="pc-item">Lovable output versioned and traceable</div>
+        <div class="pc-item">Component library enforced via tooling</div>
+      </div>
+      <div class="pc-box cons">
+        <div class="pc-title">Risks</div>
+        <div class="pc-item">Component catalog needs maintenance</div>
+        <div class="pc-item">Git subtree learning curve</div>
+        <div class="pc-item">More setup than Strategy 1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: S2 FLOW -->
+  <div class="slide" data-slide="6">
+    <div class="gbar s2"></div>
+    <div class="slide-h2" style="margin-bottom:8px;color:var(--s2)">S2 — End-to-End Flow</div>
+    <div class="slide-sub" style="margin-bottom:28px">Balanced approach — how a feature is built and how small UI changes propagate</div>
+
+    <div class="flow">
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s2);color:var(--s2)">Feature Scoped</div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Lovable<br><span style="font-size:10px;color:var(--muted)">design_system.md + catalog</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Push to<br><span style="font-size:10px;color:var(--muted)">org/lovable-ui</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">git subtree pull<br><span style="font-size:10px;color:var(--muted)">ui-reference updated</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s2);color:var(--s2)">Speckit task</div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Cursor 4-step<br><span style="font-size:10px;color:var(--muted)">layout→components→data→tests</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s2);color:var(--s2)">ESLint PR check</div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Deploy</div></div>
+    </div>
+
+    <div class="sec-label" style="margin-top:20px">Small Change Propagation</div>
+    <div class="code-block">Lovable tweaks Orders spacing (padding: 16px → 24px)
+→ Dev runs: git subtree pull --prefix=apps/ui-reference
+→ Diff shows: 2 components changed
+→ Speckit task: "Align Orders spacing to reference (diff-driven)"
+→ Cursor applies exact changes to src/features/orders
+→ PR review → merge</div>
+
+    <div class="two-col" style="margin-top:20px">
+      <div>
+        <div class="sec-label">Glossary (required in repo)</div>
+        <div class="code-block" style="font-size:11px">| Concept  | Code name   | Route     | Component   |
+|----------|-------------|-----------|-------------|
+| Orders   | OrdersList  | /orders   | OrdersTable |
+| Order    | OrderDetail | /orders/id| OrderDetail |
+| Dashboard| Dashboard   | /         | Dashboard   |
+
+Lovable uses "Concept" names in prompts
+Speckit uses "Code name" in tasks
+Code uses "Component" in files</div>
+      </div>
+      <div>
+        <div class="sec-label">ESLint Enforcement</div>
+        <div class="code-block" style="font-size:11px">// Blocks raw hex colors in src/
+"no-restricted-syntax": [
+  "error", "Literal[value=/^#[0-9a-f]/i]"
+]
+
+// Enforces @/components/ui imports
+"no-restricted-imports": [
+  "error",
+  { "patterns": ["../components/*"] }
+]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: S3 OVERVIEW -->
+  <div class="slide" data-slide="7">
+    <div class="gbar s3"></div>
+    <div class="slide-header">
+      <div class="slide-badge" style="border-color:var(--s3);color:var(--s3)">Strategy 3</div>
+      <div>
+        <div class="slide-h2" style="color:var(--s3)">Strict Component System<br><span style="color:var(--text);font-size:0.7em">Enterprise / Large Team</span></div>
+        <div class="slide-sub">Org component library as source of truth. Lovable = inspiration only. Everything rebuilt from @org/ui. CI enforces rules.</div>
+      </div>
+    </div>
+    <div class="three-col" style="margin-bottom:24px">
+      <div class="info-card">
+        <div class="info-card-label">Setup Cost</div>
+        <div class="info-card-value" style="color:var(--s4)">High</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Consistency</div>
+        <div class="info-card-value" style="color:var(--s2)">Very High</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Best Team Size</div>
+        <div class="info-card-value">10+ devs</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="sec-label">Design System Context → Lovable (3 mechanisms)</div>
+        <div class="code-block" style="font-size:11px">1. Org starter template
+   Lovable always forks org template
+   @org/ui already installed
+   Prompts only describe pages
+
+2. CI-generated DESIGN_SYSTEM_FOR_AI.md
+   Auto-generated on every @org/ui release
+   Never manually edited
+   Always current with real component APIs
+
+3. Storybook (design.org.internal)
+   Visual examples per component
+   Lovable prompt includes Storybook URL</div>
+      </div>
+      <div>
+        <div class="sec-label">Repo Structure (Reference-Only folder)</div>
+        <div class="code-block" style="font-size:11px">org/product-app/
+  ├── apps/product/src/features/ ← production
+  ├── design-reference/          ← NOT compiled
+  │    ├── orders/
+  │    ├── _README.md (⚠️ do not import)
+  ├── packages/
+  │    ├── ui/     ← @org/ui source
+  │    └── tokens/ ← @org/tokens
+  └── DESIGN_SYSTEM_FOR_AI.md    ← CI-generated</div>
+      </div>
+    </div>
+    <div class="pros-cons">
+      <div class="pc-box pros">
+        <div class="pc-title">Strengths</div>
+        <div class="pc-item">Maximum consistency for large teams</div>
+        <div class="pc-item">Lovable fully replaceable — no code dependency</div>
+        <div class="pc-item">CI enforces standards automatically</div>
+      </div>
+      <div class="pc-box cons">
+        <div class="pc-title">Risks</div>
+        <div class="pc-item">Highest setup investment</div>
+        <div class="pc-item">Slowest initial velocity</div>
+        <div class="pc-item">Requires dedicated design system ownership</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: S3 FLOW -->
+  <div class="slide" data-slide="8">
+    <div class="gbar s3"></div>
+    <div class="slide-h2" style="margin-bottom:8px;color:var(--s3)">S3 — End-to-End Flow</div>
+    <div class="slide-sub" style="margin-bottom:28px">Strict approach — Lovable never ships directly, CI enforces every rule</div>
+
+    <div class="flow" style="flex-wrap:wrap">
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s3);color:var(--s3)">Feature Scoped</div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Lovable<br><span style="font-size:10px;color:var(--muted)">org template + AI doc</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Push to<br><span style="font-size:10px;color:var(--muted)">org/lovable-ui</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">GitHub Action<br><span style="font-size:10px;color:var(--muted)">"new reference" PR</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Team reviews<br><span style="font-size:10px;color:var(--muted)">creates Speckit task</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Cursor builds<br><span style="font-size:10px;color:var(--muted)">from @org/ui ONLY</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s3);color:var(--s3)">CI pipeline</div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s2);color:var(--s2)">Deploy</div></div>
+    </div>
+
+    <div class="two-col" style="margin-top:20px">
+      <div>
+        <div class="sec-label">CI Enforcement Pipeline</div>
+        <div class="code-block" style="font-size:11px">push to branch →
+  ├── lint: no raw colors
+  ├── lint: imports from @org/ui only
+  ├── build: check no compile errors
+  ├── test:unit
+  ├── test:e2e (Playwright)
+  └── visual:diff (Chromatic)</div>
+      </div>
+      <div>
+        <div class="sec-label">Speckit Task (Strict Rules)</div>
+        <div class="spec-block" style="font-size:11px">
+          <div class="spec-line"><span class="spec-key">UI Reference:</span><span class="spec-val">design-reference/orders/ (visual only)</span></div>
+          <div class="spec-line"><span class="spec-key">Component source:</span><span class="spec-val">@org/ui only</span></div>
+          <div class="spec-line"><span class="spec-key">AI context:</span><span class="spec-val">DESIGN_SYSTEM_FOR_AI.md</span></div>
+          <div class="spec-line"><span class="spec-key">STRICT:</span><span class="spec-val">No inline styles · No raw colors · Variant names exact</span></div>
+          <div class="spec-line"><span class="spec-key">Acceptance:</span><span class="spec-val">ESLint pass · Axe zero critical · E2E 3 scenarios</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-label" style="margin-top:20px">Black Swan Protection</div>
+    <div class="info-card">
+      <div style="font-size:13px;line-height:1.6">If Lovable disappears → you still have: last synced code in design-reference/ · design_system.md · DESIGN_SYSTEM_FOR_AI.md · Storybook · @org/ui package · all past PRs. Zero disruption to production.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: S4 OVERVIEW -->
+  <div class="slide" data-slide="9">
+    <div class="gbar s4"></div>
+    <div class="slide-header">
+      <div class="slide-badge" style="border-color:var(--s4);color:var(--s4)">Strategy 4</div>
+      <div>
+        <div class="slide-h2" style="color:var(--s4)">Unified Monorepo<br><span style="color:var(--text);font-size:0.7em">Long-term Standard</span></div>
+        <div class="slide-sub">All truth in one repo. Lovable, product, and shared packages are structurally aligned — not just by convention.</div>
+      </div>
+    </div>
+    <div class="three-col" style="margin-bottom:24px">
+      <div class="info-card">
+        <div class="info-card-label">Setup Cost</div>
+        <div class="info-card-value" style="color:var(--s4)">Very High</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Consistency</div>
+        <div class="info-card-value" style="color:var(--s2)">Structural</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Best Team Size</div>
+        <div class="info-card-value">5+ devs, long-term</div>
+      </div>
+    </div>
+    <div class="sec-label">Key insight: Lovable and product share the SAME packages</div>
+    <div class="two-col">
+      <div class="code-block" style="font-size:12px">// apps/ui-lab (Lovable output)
+import { Button } from "@org/ui/button"
+import { tokens } from "@org/tokens"
+
+// apps/product (production)
+import { Button } from "@org/ui/button"  // SAME
+import { tokens } from "@org/tokens"      // SAME</div>
+      <div class="code-block" style="font-size:11px">org/product-monorepo/
+  ├── apps/
+  │    ├── product/         ← production
+  │    └── ui-lab/          ← Lovable lands here
+  ├── packages/
+  │    ├── ui/              ← @org/ui
+  │    ├── tokens/          ← @org/tokens
+  │    └── eslint-config/
+  ├── .cursor/rules/        ← workspace rules
+  └── DESIGN_SYSTEM_FOR_AI.md (CI-generated)</div>
+    </div>
+    <div class="pros-cons">
+      <div class="pc-box pros">
+        <div class="pc-title">Strengths</div>
+        <div class="pc-item">Structural alignment — cannot accidentally drift</div>
+        <div class="pc-item">CI catches breaking changes before humans</div>
+        <div class="pc-item">Best Cursor experience with workspace rules</div>
+        <div class="pc-item">All truth in one place</div>
+      </div>
+      <div class="pc-box cons">
+        <div class="pc-title">Risks</div>
+        <div class="pc-item">Highest initial infrastructure investment</div>
+        <div class="pc-item">Requires Turborepo knowledge</div>
+        <div class="pc-item">Lovable must be configured for monorepo packages</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: S4 FLOW -->
+  <div class="slide" data-slide="10">
+    <div class="gbar s4"></div>
+    <div class="slide-h2" style="margin-bottom:8px;color:var(--s4)">S4 — End-to-End Flow</div>
+    <div class="slide-sub" style="margin-bottom:28px">Monorepo approach — Lovable pushes to a branch, CI validates, structural enforcement via packages</div>
+
+    <div class="flow" style="flex-wrap:wrap">
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s4);color:var(--s4)">Feature Epic<br><span style="font-size:10px">Speckit</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Lovable<br><span style="font-size:10px;color:var(--muted)">AI doc + org template</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Push branch<br><span style="font-size:10px;color:var(--muted)">lovable/orders-v2</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">CI validates<br><span style="font-size:10px;color:var(--muted)">ui-lab still builds</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Merge PR<br><span style="font-size:10px;color:var(--muted)">ui-lab updated</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Cursor<br><span style="font-size:10px;color:var(--muted)">.cursor/rules + ui-lab</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode">Full CI pipeline<br><span style="font-size:10px;color:var(--muted)">lint+build+test+visual</span></div><div class="farrow">→</div></div>
+      <div class="flow-step"><div class="fnode" style="border-color:var(--s2);color:var(--s2)">Deploy</div></div>
+    </div>
+
+    <div class="two-col" style="margin-top:20px">
+      <div>
+        <div class="sec-label">Cursor Workspace Rules (.cursor/rules/)</div>
+        <div class="code-block" style="font-size:11px"># Design System Rules
+- Import components from @org/ui
+- Import tokens from @org/tokens
+- Never raw hex or rgb
+- Spacing: 8px grid (0.5rem, 1rem, 2rem)
+- UI ref: apps/ui-lab/src/screens/{feature}
+- Component API: packages/ui/src/components
+- AI context: docs/DESIGN_SYSTEM_FOR_AI.md</div>
+      </div>
+      <div>
+        <div class="sec-label">Token Change Safety Net</div>
+        <div class="code-block" style="font-size:11px">Dev changes packages/tokens/
+  → Turborepo rebuilds ALL apps
+  → CI catches: ui-lab build fails if
+    component APIs are broken
+  → Force-aligned before human sees it
+
+This is STRUCTURAL — not convention.
+Design system team owns packages/tokens.
+CI is the enforcer.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: COMPARISON -->
+  <div class="slide" data-slide="11">
+    <div class="slide-h2" style="margin-bottom:8px">Strategy <span style="background:linear-gradient(135deg,var(--s1),var(--s2),var(--s3),var(--s4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Comparison</span></div>
+    <div class="slide-sub" style="margin-bottom:24px">Side-by-side across all dimensions that matter for your team's decision</div>
+
+    <div class="compare-grid" style="margin-bottom:20px">
+      <div class="ccard c1">
+        <div class="ccard-header">S1 — Fast Track</div>
+        <div class="ccard-body">
+          <div class="ccard-row"><div class="ccard-row-label">Context to Lovable</div>design_system.md</div>
+          <div class="ccard-row"><div class="ccard-row-label">Repo</div>Separate repos + reference folder</div>
+          <div class="ccard-row"><div class="ccard-row-label">Sync</div>Auto PR / weekly batch</div>
+          <div class="ccard-row"><div class="ccard-row-label">Enforcement</div>Manual dev discipline</div>
+          <div class="ccard-row"><div class="ccard-row-label">New dev ramp</div>Hours</div>
+        </div>
+      </div>
+      <div class="ccard c2">
+        <div class="ccard-header">S2 — Balanced</div>
+        <div class="ccard-body">
+          <div class="ccard-row"><div class="ccard-row-label">Context to Lovable</div>design_system.md + component catalog</div>
+          <div class="ccard-row"><div class="ccard-row-label">Repo</div>Monorepo + git subtree</div>
+          <div class="ccard-row"><div class="ccard-row-label">Sync</div>Scheduled subtree pull</div>
+          <div class="ccard-row"><div class="ccard-row-label">Enforcement</div>ESLint rules + PR review</div>
+          <div class="ccard-row"><div class="ccard-row-label">New dev ramp</div>1 day</div>
+        </div>
+      </div>
+      <div class="ccard c3">
+        <div class="ccard-header">S3 — Strict</div>
+        <div class="ccard-body">
+          <div class="ccard-row"><div class="ccard-row-label">Context to Lovable</div>CI-generated AI doc + Storybook</div>
+          <div class="ccard-row"><div class="ccard-row-label">Repo</div>Reference-only folder (not compiled)</div>
+          <div class="ccard-row"><div class="ccard-row-label">Sync</div>Manual promote, deliberate decision</div>
+          <div class="ccard-row"><div class="ccard-row-label">Enforcement</div>CI pipeline (hard fail)</div>
+          <div class="ccard-row"><div class="ccard-row-label">New dev ramp</div>2–3 days</div>
+        </div>
+      </div>
+      <div class="ccard c4">
+        <div class="ccard-header">S4 — Monorepo</div>
+        <div class="ccard-body">
+          <div class="ccard-row"><div class="ccard-row-label">Context to Lovable</div>Same packages as production</div>
+          <div class="ccard-row"><div class="ccard-row-label">Repo</div>Single monorepo (Turborepo)</div>
+          <div class="ccard-row"><div class="ccard-row-label">Sync</div>Branch merge + auto rebuild</div>
+          <div class="ccard-row"><div class="ccard-row-label">Enforcement</div>Structural (build fails)</div>
+          <div class="ccard-row"><div class="ccard-row-label">New dev ramp</div>Half day (workspace rules)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label">Effort vs Consistency</div>
+    <div>
+      <div class="meter-row"><div class="meter-label"><span>S1 — Fast Track</span><span>Setup: Low</span></div><div class="meter-track"><div class="meter-fill" style="width:25%;background:var(--s1)"></div></div></div>
+      <div class="meter-row"><div class="meter-label"><span>S2 — Balanced</span><span>Setup: Medium</span></div><div class="meter-track"><div class="meter-fill" style="width:50%;background:var(--s2)"></div></div></div>
+      <div class="meter-row"><div class="meter-label"><span>S3 — Strict</span><span>Setup: High</span></div><div class="meter-track"><div class="meter-fill" style="width:75%;background:var(--s3)"></div></div></div>
+      <div class="meter-row"><div class="meter-label"><span>S4 — Monorepo</span><span>Setup: Very High</span></div><div class="meter-track"><div class="meter-fill" style="width:100%;background:var(--s4)"></div></div></div>
+    </div>
+    <div class="sec-label" style="margin-top:16px">Consistency Output</div>
+    <div>
+      <div class="meter-row"><div class="meter-label"><span>S1 — Fast Track</span><span>Consistency: Medium</span></div><div class="meter-track"><div class="meter-fill" style="width:40%;background:var(--s1)"></div></div></div>
+      <div class="meter-row"><div class="meter-label"><span>S2 — Balanced</span><span>Consistency: High</span></div><div class="meter-track"><div class="meter-fill" style="width:70%;background:var(--s2)"></div></div></div>
+      <div class="meter-row"><div class="meter-label"><span>S3 — Strict</span><span>Consistency: Very High</span></div><div class="meter-track"><div class="meter-fill" style="width:88%;background:var(--s3)"></div></div></div>
+      <div class="meter-row"><div class="meter-label"><span>S4 — Monorepo</span><span>Consistency: Structural</span></div><div class="meter-track"><div class="meter-fill" style="width:100%;background:var(--s4)"></div></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12: DECISION GUIDE -->
+  <div class="slide" data-slide="12">
+    <div class="slide-h2" style="margin-bottom:8px">How to <span style="color:var(--accent1)">Decide</span></div>
+    <div class="slide-sub" style="margin-bottom:28px">4 key questions to pick the right strategy for your team right now</div>
+
+    <div class="decision-q">
+      <div class="dq-q">1. How many developers are actively building UI?</div>
+      <div class="dq-options">
+        <div class="dq-opt" style="border-color:var(--s1);color:var(--s1)">1–3 devs <span class="arrow">→ S1</span></div>
+        <div class="dq-opt" style="border-color:var(--s2);color:var(--s2)">3–8 devs <span class="arrow">→ S2</span></div>
+        <div class="dq-opt" style="border-color:var(--s3);color:var(--s3)">8–15 devs <span class="arrow">→ S3</span></div>
+        <div class="dq-opt" style="border-color:var(--s4);color:var(--s4)">Any, long-term investment <span class="arrow">→ S4</span></div>
+      </div>
+    </div>
+
+    <div class="decision-q">
+      <div class="dq-q">2. Will production ever import Lovable output directly?</div>
+      <div class="dq-options">
+        <div class="dq-opt" style="border-color:var(--s1);color:var(--s1)">Yes, with light cleanup <span class="arrow">→ S1</span></div>
+        <div class="dq-opt" style="border-color:var(--s2);color:var(--s2)">Partially, only structure <span class="arrow">→ S2</span></div>
+        <div class="dq-opt" style="border-color:var(--s3);color:var(--s3)">No, always rebuilt <span class="arrow">→ S3 or S4</span></div>
+      </div>
+    </div>
+
+    <div class="decision-q">
+      <div class="dq-q">3. Do you have (or plan to build) a component library?</div>
+      <div class="dq-options">
+        <div class="dq-opt" style="border-color:var(--s1);color:var(--s1)">No, just design_system.md <span class="arrow">→ S1</span></div>
+        <div class="dq-opt" style="border-color:var(--s2);color:var(--s2)">Yes, shadcn-based catalog <span class="arrow">→ S2</span></div>
+        <div class="dq-opt" style="border-color:var(--s3);color:var(--s3)">Yes, @org/ui npm package <span class="arrow">→ S3 or S4</span></div>
+      </div>
+    </div>
+
+    <div class="decision-q">
+      <div class="dq-q">4. What is your automation tolerance?</div>
+      <div class="dq-options">
+        <div class="dq-opt" style="border-color:var(--s1);color:var(--s1)">Manual is fine <span class="arrow">→ S1</span></div>
+        <div class="dq-opt" style="border-color:var(--s2);color:var(--s2)">Some automation, I control merges <span class="arrow">→ S2</span></div>
+        <div class="dq-opt" style="border-color:var(--s3);color:var(--s3)">CI hard-fail enforcement <span class="arrow">→ S3</span></div>
+        <div class="dq-opt" style="border-color:var(--s4);color:var(--s4)">Structural enforcement via packages <span class="arrow">→ S4</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13: MIGRATION PATH -->
+  <div class="slide" data-slide="13">
+    <div class="slide-h2" style="margin-bottom:8px">Migration <span style="color:var(--accent2)">Path</span></div>
+    <div class="slide-sub" style="margin-bottom:28px">You don't have to pick the end state on day one. Start where you are and graduate as the team grows.</div>
+
+    <div class="migration" style="margin-bottom:28px">
+      <div class="mig-node">
+        <div class="mig-title" style="color:var(--s1)">S1 — Fast Track</div>
+        <div class="mig-desc">design_system.md<br>1–3 devs<br>quick start</div>
+      </div>
+      <div class="mig-arrow">→</div>
+      <div class="mig-node">
+        <div class="mig-title" style="color:var(--s2)">S2 — Balanced</div>
+        <div class="mig-desc">+ component catalog<br>+ git subtree<br>consistency grows</div>
+      </div>
+      <div class="mig-arrow">→</div>
+      <div class="mig-node">
+        <div class="mig-title" style="color:var(--s3)">S3 — Strict</div>
+        <div class="mig-desc">+ @org/ui package<br>+ CI enforcement<br>when team scales</div>
+      </div>
+      <div class="mig-arrow">→</div>
+      <div class="mig-node">
+        <div class="mig-title" style="color:var(--s4)">S4 — Monorepo</div>
+        <div class="mig-desc">structural alignment<br>long-term investment<br>full standardization</div>
+      </div>
+    </div>
+
+    <div class="sec-label">What triggers the upgrade?</div>
+    <table class="data-table" style="margin-bottom:24px">
+      <thead><tr><th>When this happens</th><th>Upgrade from → to</th><th>Key addition</th></tr></thead>
+      <tbody>
+        <tr><td>Team grows past 3–4 UI devs</td><td>S1 → S2</td><td>Component catalog + subtree</td></tr>
+        <tr><td>Design inconsistencies in PR review</td><td>S1 → S2</td><td>ESLint + catalog</td></tr>
+        <tr><td>Component library becomes stable</td><td>S2 → S3</td><td>@org/ui npm + CI rules</td></tr>
+        <tr><td>Multiple products share components</td><td>S2 → S4</td><td>Monorepo + Turborepo</td></tr>
+        <tr><td>Onboarding takes too long</td><td>S2/S3 → S4</td><td>Cursor workspace rules</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sec-label">One thing that stays constant across ALL strategies</div>
+    <div style="padding:20px;border-radius:12px;background:rgba(62,207,176,0.08);border:1px solid rgba(62,207,176,0.25);">
+      <ul class="check-list">
+        <li><strong>design_system.md</strong> — always the human + AI contract for design decisions</li>
+        <li><strong>Speckit task template</strong> — always includes UI reference + design system version + acceptance criteria</li>
+        <li><strong>4-step Cursor task breakdown</strong> — layout → components → data → tests</li>
+        <li><strong>Glossary</strong> — feature names consistent in Lovable prompts, Speckit tasks, and code</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 14: ONBOARDING & TEAM -->
+  <div class="slide" data-slide="14">
+    <div class="slide-h2" style="margin-bottom:8px">Team <span style="color:var(--accent3)">Onboarding</span> & Ops</div>
+    <div class="slide-sub" style="margin-bottom:28px">Making the system work for real humans — not just architecture diagrams</div>
+
+    <div class="two-col" style="margin-bottom:24px">
+      <div>
+        <div class="sec-label">New Developer Checklist (any strategy)</div>
+        <ul class="check-list">
+          <li>Clone product repo</li>
+          <li>Read <code>HOW_WE_USE_LOVABLE.md</code> (one-pager)</li>
+          <li>Run Storybook locally</li>
+          <li>Open one example Speckit task → see how it references ui-reference</li>
+          <li>Implement one simple screen from reference as first task</li>
+          <li>Read <code>design_system.md</code> + component catalog</li>
+        </ul>
+      </div>
+      <div>
+        <div class="sec-label">Ownership Model</div>
+        <table class="data-table">
+          <thead><tr><th>What</th><th>Owner</th></tr></thead>
+          <tbody>
+            <tr><td>Design tokens</td><td>Design system team</td></tr>
+            <tr><td>Component library</td><td>Design system team</td></tr>
+            <tr><td>design_system.md</td><td>Design system team</td></tr>
+            <tr><td>Lovable sessions</td><td>Designer / PM</td></tr>
+            <tr><td>Speckit tasks</td><td>Feature team</td></tr>
+            <tr><td>Production code</td><td>Dev team</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec-label">Vendor Risk Mitigation</div>
+    <div class="three-col">
+      <div class="info-card">
+        <div class="info-card-label">If Lovable changes</div>
+        <div style="font-size:13px;margin-top:4px">design-reference/ or lovable-reference/ is committed to Git. Last good version is always available. Switch to any other tool.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">If design system drifts</div>
+        <div style="font-size:13px;margin-top:4px">design_system.md is the contract. CI (S3/S4) or ESLint (S2) enforces it. Review changes like code.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">If spec tool changes</div>
+        <div style="font-size:13px;margin-top:4px">Speckit task template is just markdown. Can migrate to any spec format without changing the workflow.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="padding:20px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);text-align:center">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:8px">The single most important decision</div>
+      <div style="font-size:14px;color:var(--muted);max-width:600px;margin:0 auto;line-height:1.6">Will production ever import Lovable output directly — or is it always a reference to manually port? <span style="color:var(--text)">That one answer eliminates half the patterns above.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="strategy-tabs">
+    <button class="stab s1" onclick="goToSlide(3)">S1 Fast Track</button>
+    <button class="stab s2" onclick="goToSlide(5)">S2 Balanced</button>
+    <button class="stab s3" onclick="goToSlide(7)">S3 Strict</button>
+    <button class="stab s4" onclick="goToSlide(9)">S4 Monorepo</button>
+  </div>
+  <span class="hint">← → arrow keys to navigate</span>
+</div>
+
+<script>
+  const TOTAL = 14;
+  let current = 1;
+
+  const STRATEGY_SLIDES = { 3:1, 4:1, 5:2, 6:2, 7:3, 8:3, 9:4, 10:4 };
+
+  function goToSlide(n) {
+    if (n < 1 || n > TOTAL) return;
+    document.querySelector(`.slide[data-slide="${current}"]`).classList.remove('active');
+    current = n;
+    document.querySelector(`.slide[data-slide="${current}"]`).classList.add('active');
+    updateUI();
+  }
+
+  function nextSlide() { goToSlide(current + 1); }
+  function prevSlide() { goToSlide(current - 1); }
+
+  function updateUI() {
+    document.getElementById('counter').textContent = `${current} / ${TOTAL}`;
+    document.getElementById('btnPrev').disabled = current === 1;
+    document.getElementById('btnNext').disabled = current === TOTAL;
+
+    // Pills
+    document.querySelectorAll('.pill').forEach((p, i) => {
+      p.classList.remove('active', 'strategy-active');
+      const sNum = STRATEGY_SLIDES[current];
+      if (i + 1 === current) p.classList.add('active');
+      if (sNum && i + 1 >= (sNum === 1 ? 3 : sNum === 2 ? 5 : sNum === 3 ? 7 : 9) &&
+          i + 1 <= (sNum === 1 ? 4 : sNum === 2 ? 6 : sNum === 3 ? 8 : 10)) {
+        p.classList.add('strategy-active');
+      }
+    });
+
+    // Strategy tabs
+    document.querySelectorAll('.stab').forEach((t, i) => {
+      t.classList.remove('active');
+      const sNum = STRATEGY_SLIDES[current];
+      if (sNum === i + 1) t.classList.add('active');
+    });
+  }
+
+  // Build pills
+  const pillsEl = document.getElementById('pills');
+  for (let i = 1; i <= TOTAL; i++) {
+    const p = document.createElement('div');
+    p.className = 'pill';
+    const sMap = {3:'s1',4:'s1',5:'s2',6:'s2',7:'s3',8:'s3',9:'s4',10:'s4'};
+    if (sMap[i]) p.classList.add(sMap[i]);
+    p.onclick = () => goToSlide(i);
+    pillsEl.appendChild(p);
+  }
+
+  // Keyboard nav
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+  });
+
+  updateUI();
+</script>
+</body>
+</html>

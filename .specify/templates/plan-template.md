@@ -31,7 +31,16 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+[Gates determined based on `.specify/memory/constitution.md` — all principles I–XVI.]
+
+**Minimum checks (non-exhaustive):**
+
+- Layering, async, types, folder structure (Principles I–V), testing (IX), security (XII).
+- **Principle XVI (any frontend/UI work):** Read `.specify/memory/design-system.md` first;
+  primitives from `@/components/ui/*` only; query shadcn MCP before coding; semantic tokens and
+  8px grid only; append session entry to `.specify/memory/component-library-insights.md`; gaps →
+  `frontend/src/components/shared/` + README per XVI.8; verify `frontend/components.json` and
+  `.cursor/mcp.json` when using component MCP.
 
 ## Project Structure
 

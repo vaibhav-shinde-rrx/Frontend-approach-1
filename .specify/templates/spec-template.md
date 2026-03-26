@@ -100,6 +100,22 @@
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
 
+## UI / Design System Compliance *(include when feature touches frontend)*
+
+When this feature adds or changes user-visible UI:
+
+- **FR-UI-001**: Implementation MUST comply with **Principle XVI** — `.specify/memory/design-system.md`
+  is the single source of truth; visual references govern **composition only**; tokens, spacing,
+  typography, radius, shadows, and motion come from the design system, not sampled pixels or hex
+  from mocks.
+- **FR-UI-002**: UI primitives MUST come from `@/components/ui/*` (shadcn); MCP MUST be used to
+  confirm props and variants before implementation; gaps MUST use `frontend/src/components/shared/`
+  with a README or be explicitly deferred with rationale.
+- **FR-UI-003**: Each implementation session MUST append evidence to
+  `.specify/memory/component-library-insights.md` (queries, mappings, tokens, gaps).
+
+Remove or adjust these items if the feature is backend-only.
+
 ## Success Criteria *(mandatory)*
 
 <!--

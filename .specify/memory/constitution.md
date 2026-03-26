@@ -1,6 +1,41 @@
 <!--
 Sync Impact Report
 ==================
+Date: 2026-03-26
+Version change: 1.3.0 → 1.4.0
+Bump: MINOR — Principle XVI (Design System & Component Library Enforcement); Principle V
+  (`components/shared/`); Principle XV (precedence: design system vs reference); Stack &
+  Constitution Check expanded for MCP, tokens, insights log, tooling files.
+Modified principles/sections:
+  - Principle V: Frontend tree — `components/shared/` for approved compositions (XVI.8).
+  - Principle XV: Precedence — design system over visual reference for tokens, spacing,
+    typography, radius, shadows, motion; reference wins for layout structure and composition.
+  - New Principle XVI: SSOT `.specify/memory/design-system.md`; reference vs DS; shadcn/ui
+    via MCP; `index.css` vs DS semantics; token rules; MCP protocol; component-library
+    insights log; shared component protocol; future RRDS registry; no parallel UI.
+  - Stack & Deployment Reference: component library, design system doc, component MCP,
+    CSS variable bridge (`frontend/src/index.css`).
+  - Constitution Check: principles I–XVI including token compliance, MCP-first primitives,
+    insights log, `shared/`, `components.json`, `.cursor/mcp.json`.
+  - Principle XIII: SpecKit alignment — frontend analysis includes Principle XVI.
+Added sections: XVI (subsections XVI.1–XVI.10).
+Removed sections: (none).
+Templates:
+  - .specify/templates/plan-template.md — ✅ Constitution Check extended for Principle XVI.
+  - .specify/templates/spec-template.md — ✅ UI / design-system compliance note.
+  - .specify/templates/tasks-template.md — ✅ Path conventions + Principle XVI reminders.
+  - .specify/templates/commands/*.md — N/A (path not present); .cursor/commands — ✅ generic.
+Artifacts:
+  - .specify/memory/component-library-insights.md — ✅ created (log template).
+  - frontend/src/components/shared/.gitkeep — ✅ created.
+Follow-up: Run `npx shadcn@latest mcp init --client cursor` if MCP not configured; ensure
+  `frontend/components.json` and `.cursor/mcp.json` exist and stay in sync. Design system file:
+  `.specify/memory/design-system.md` (renamed from `design_system.md` in this amendment).
+-->
+
+<!--
+Sync Impact Report
+==================
 Date: 2026-03-10
 Version change: 1.2.0 → 1.3.0
 Bump: MINOR — Principle XIV (Frontend Route & Module Convention) and Principle XV (Design & Figma Usage) added.
@@ -168,6 +203,8 @@ frontend/
 ├── src/
 │   ├── client/           # Auto-generated API client (DO NOT edit manually)
 │   ├── components/       # Reusable UI components
+│   │   ├── ui/           # shadcn/ui primitives ONLY (import `@/components/ui/*`)
+│   │   └── shared/       # Approved compositions built from ui/ + tokens (Principle XVI.8)
 │   ├── contexts/         # React contexts
 │   ├── hooks/            # Custom React hooks
 │   ├── lib/              # Shared utilities, helpers, constants
@@ -193,7 +230,9 @@ frontend/
 └── .github/              # CI workflows, PR templates
 ```
 
-Frontend visual design MUST comply with the design system defined in `.specify/memory/design-system.md`. All components, colors, typography, spacing, and iconography choices MUST align with that document.
+Frontend visual design MUST comply with `.specify/memory/design-system.md` (single source of
+truth; Principle XVI). All components, colors, typography, spacing, and iconography MUST align
+with that document and with the approved component library (shadcn/ui via MCP; see Principle XVI).
 
 **Rationale**: A consistent, predictable structure reduces onboarding cost, merge conflicts, and tooling surprises. Declaring it upfront in a greenfield project prevents organic drift.
 
@@ -293,7 +332,7 @@ SpecKit artifacts MUST align with this constitution:
 - **Specs** (`/speckit.specify`): Feature specifications MUST be scoped to the layered model (Principle I). New API endpoints MUST describe clear service and persistence boundaries. Specs MUST remain technology-agnostic (what and why, not how).
 - **Plans** (`/speckit.plan`): Every implementation plan MUST include a Constitution Check gate. The plan MUST document tech stack choices and justify them against this constitution. Plans contain the "how."
 - **Tasks** (`/speckit.tasks`): Task lists MUST use path conventions matching the repository (`backend/app/`, `frontend/src/`). Task categorization MUST reflect the principle-driven structure (API, service, DB, frontend, infra).
-- **Analysis** (`/speckit.analyze`): Cross-artifact consistency checks MUST include constitutional compliance. CRITICAL violations block implementation.
+- **Analysis** (`/speckit.analyze`): Cross-artifact consistency checks MUST include constitutional compliance. CRITICAL violations block implementation. Frontend-affecting work MUST be checked against Principle XVI (design system, MCP-first components, token compliance, insights log).
 - **Client generation**: After any backend API change affecting the OpenAPI schema, the frontend client MUST be regenerated and committed as part of the same changeset.
 
 **Rationale**: Consistency between governance artifacts and implementation keeps the system coherent as it evolves under SDD.
@@ -320,8 +359,129 @@ Not every UI change requires a Figma design or Figma MCP.
 - **When not to require Figma:** Small tweaks (copy, spacing, bug fixes, accessibility), or changes that are fully specified by the existing design system (`.specify/memory/design-system.md`). In those cases, follow the design system and project patterns without a new Figma round-trip.
 - **Optional Figma MCP tools:** `create_design_system_rules`, `get_code_connect_map`, `add_code_connect_map`, `get_code_connect_suggestions` are optional and used when linking Figma components to codebase components or encoding design rules. They are not required for every implementation.
 - **Alignment doc:** When a phase uses a Figma Make design, the project MAY maintain an alignment document (e.g. `FRONTEND_FIGMA_ALIGNMENT.md`) that records what was inferred from the design, gaps vs FRD/LDM, and decisions (auth, routes, branding). Reference it during **Specify** (so the spec reflects those decisions) and **Implement** (so the implementer applies them).
+- **Precedence when a visual reference exists (screenshot, Figma frame, mock):** The **reference** governs **layout structure** — columns, section order, presence of blocks, and composition. **`.specify/memory/design-system.md`** governs **colors, spacing scale, typography scale, radius, shadows, and motion** — MUST NOT copy arbitrary pixel gaps or sampled hex from the image. Map visible colors to **semantic roles** and **semantic tokens** per the design system (Principle XVI.2). Component identity MUST be confirmed against the design system and the component library (MCP), not guessed from pixels alone.
 
-**Rationale**: Figma and MCP are powerful for design-to-code but are not mandatory for every change. Clarifying when to use them avoids over-reliance and keeps small iterations fast while still aligning large features with design.
+**Rationale**: Figma and MCP are powerful for design-to-code but are not mandatory for every change. Clarifying when to use them avoids over-reliance and keeps small iterations fast while still aligning large features with design. Explicit precedence prevents “painting by screenshot” while preserving faithful composition.
+
+---
+
+### XVI. Design System & Component Library Enforcement
+
+#### XVI.1 Design system as source of truth
+
+`.specify/memory/design-system.md` is the **single source of truth for all frontend visual
+decisions**. Every frontend task MUST comply. There are no exceptions for “small tweaks,”
+hotfixes, or temporary UI.
+
+It covers: color tokens (HSL CSS variables), typography, spacing grid (8px base), radius,
+shadows, motion, documented component APIs and patterns, accessibility (WCAG 2.1 AA), naming,
+and file structure.
+
+Agents and developers MUST read and apply it before writing frontend code.
+
+#### XVI.2 Visual reference vs design system (screenshots, Figma, exports)
+
+When a screenshot, Figma frame, or third-party mock is used:
+
+- **Visual reference wins for:** layout structure, columns, section order, presence of blocks
+  (composition).
+- **Design system wins for:** colors, spacing scale, typography scale, radius, shadows, motion —
+  MUST NOT copy arbitrary pixel gaps or hex values from the image.
+- For colors visible in a reference: map **semantic role** (primary, secondary, muted,
+  destructive, success, etc.) to **semantic tokens** in `design-system.md`, not to sampled hex.
+- **Component identity** (tag vs button vs input): infer from structure, then **confirm** against
+  `design-system.md` patterns and the **component library via MCP** (e.g. status chips →
+  `Badge` variants).
+
+The implementer MUST briefly state which parts of the reference drove **layout** and confirm
+that **tokens and spacing** came from the design system.
+
+#### XVI.3 Component library source
+
+**Current:** shadcn/ui via MCP. **Future:** RRDS org registry when published (`registries` in
+`components.json`).
+
+Rules in either phase:
+
+- All UI **primitives** MUST come from `@/components/ui/{component}`.
+- **Before** writing code, query MCP to confirm the component exists and to get exact props and
+  variants.
+- If missing, install: `npx shadcn@latest add {name}` (current) or the registry equivalent
+  (future).
+- MUST NOT hand-write primitives (button, input, select, badge, table, etc.) from scratch.
+- MUST NOT import UI primitives from paths other than `@/components/ui/` except approved
+  `shared/` compositions (Principle XVI.8).
+
+#### XVI.4 Relationship between library and design system
+
+shadcn code uses Tailwind classes that reference CSS variables (`bg-primary`, etc.). **Variable
+values** live in `frontend/src/index.css` and MUST match the semantics in `design-system.md`.
+
+| Aspect | Source |
+| --- | --- |
+| Structure, variants, props | Component library |
+| Colors, semantic meaning of `primary` / `secondary` / … | Design system + `index.css` |
+| Spacing and radius at page and layout level | Design system rules |
+
+#### XVI.5 Token compliance (non-negotiable)
+
+MUST NOT use: raw hex / rgb / rgba; inline `style={{ color: ... }}`; arbitrary Tailwind
+(`bg-[#...]`, `p-[17px]`); raw palette utilities (`bg-blue-700`, `text-gray-400`) for product UI.
+
+MUST use: semantic tokens (`bg-background`, `text-foreground`, `bg-primary`, …); 8px grid
+spacing; token-mapped radius; `cn()` for class merges; **Lucide only** for icons
+(`lucide-react`).
+
+#### XVI.6 MCP query protocol
+
+1. Query MCP for available components / project catalog.
+2. Confirm each required primitive is installed under `frontend/src/components/ui/`.
+3. If not installed → `npx shadcn@latest add {name}` then re-query MCP.
+4. Implement using **only** the API returned by MCP (variants, props, import paths).
+5. Log queries and outcomes per XVI.7.
+
+#### XVI.7 Component library insights log
+
+For each frontend implementation session (Speckit task or screen), append an entry to
+`.specify/memory/component-library-insights.md` including:
+
+- Visual reference summary
+- MCP queries (tool + response summary)
+- Components installed this session
+- Component → reference mapping table
+- Token application table (reference appearance → semantic token → rule)
+- Gaps found and decision (shared component / deferred)
+- Optional: observations
+
+This log is **required evidence** of how screenshots were interpreted and how design-system and
+library rules were applied.
+
+#### XVI.8 New shared component protocol
+
+If the reference needs something not in the library:
+
+1. Stop feature work in that area; MUST NOT use styled divs with raw values.
+2. Add `frontend/src/components/shared/{name}/{ComponentName}.tsx` using only
+   `@/components/ui/*` and tokens.
+3. Add `README.md` in that folder (props, usage, tokens).
+4. Log under “Gaps found” in the insights file.
+
+#### XVI.9 Future RRDS registry
+
+When the org registry is live: add `registries` to `components.json`, re-run
+`npx shadcn@latest mcp init --client cursor`, keep workflow identical.
+
+#### XVI.10 No unauthorized UI extensions
+
+MUST NOT introduce colors, spacing, typography, icons, or primitives outside what
+`design-system.md` and the approved component library allow. If something is missing, use
+XVI.8 or propose a constitution or design-system update — MUST NOT silently invent a parallel
+system.
+
+**Rationale**: A single written design system plus an enforced component library prevents token
+drift, duplicate primitives, and inconsistent accessibility. MCP-first discovery keeps
+implementations aligned with installed APIs. The insights log creates auditable evidence for
+design-to-code decisions.
 
 ---
 
@@ -337,8 +497,11 @@ Not every UI change requires a Figma design or Figma MCP.
 | **Auth** | PyJWT + bcrypt | Stateless token-based; PyJWT for encode/decode |
 | **Frontend runtime** | Node 20 LTS | npm only; single runtime, single lockfile (`package-lock.json`) |
 | **Frontend framework** | React 18+ + TypeScript (strict) | Vite for build tooling |
-| **UI library** | Tailwind CSS + shadcn/ui | Utility-first styling |
-| **Design system** | `.specify/memory/design-system.md` | Regal Rexnord / Perceptiv theme |
+| **UI library** | Tailwind CSS + shadcn/ui | Utility-first styling; primitives under `@/components/ui/*` |
+| **Component library** | shadcn/ui (current) via MCP | Install with `npx shadcn@latest add`; future: RRDS `registries` in `components.json` |
+| **Design system** | `.specify/memory/design-system.md` | Single SSOT for visual decisions (tokens, type, spacing, a11y); Principle XVI |
+| **CSS variable bridge** | `frontend/src/index.css` | HSL variables MUST match design-system semantics |
+| **Component MCP** | shadcn MCP (Cursor) | Query before coding; `mcp init --client cursor`; config in `.cursor/mcp.json` |
 | **Icons** | Lucide React (`lucide-react`) | Exclusive icon library |
 | **Routing / data** | TanStack Router + TanStack Query | Type-safe routing and server state |
 | **API client** | `@hey-api/openapi-ts` | Generated from backend OpenAPI schema |
@@ -388,8 +551,14 @@ Not every UI change requires a Figma design or Figma MCP.
 
 Every implementation plan (`/speckit.plan`) MUST include a Constitution Check before Phase 0 (research) and again after Phase 1 (design). The gate verifies:
 
-- All principles (I–XV) are respected.
-- Folder structure (Principle V) is preserved.
+- All principles (I–XVI) are respected.
+- Folder structure (Principle V) is preserved, including `frontend/src/components/ui/` and
+  `frontend/src/components/shared/` where compositions are required.
+- **Principle XVI (frontend work):** Semantic tokens only (no raw hex, arbitrary spacing, or raw
+  palette utilities for product UI); MCP-first confirmation of shadcn primitives; required append
+  to `.specify/memory/component-library-insights.md` per implementation session; `components.json`
+  and `.cursor/mcp.json` present and consistent when using component MCP; new patterns use
+  XVI.8 (`shared/` + README) instead of ad-hoc styled markup.
 - SOC 2 controls (Principle XII) are addressed for any feature touching auth, data mutations, or infrastructure.
 - New dependencies or structural changes are justified in the Complexity Tracking table.
 - Phase constraints (below) are not violated.
@@ -420,4 +589,4 @@ The following constraints apply to the initial project bootstrap phase. They MUS
 
 ---
 
-**Version**: 1.3.0 | **Ratified**: 2026-02-25 | **Last Amended**: 2026-03-10
+**Version**: 1.4.0 | **Ratified**: 2026-02-25 | **Last Amended**: 2026-03-26

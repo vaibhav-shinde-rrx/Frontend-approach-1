@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hello-world",
+  "title": "Hello World",
+  "description": "Local connectivity test item for MCP.",
+  "registryDependencies": [
+    "button"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/hello-world/hello-world.tsx",
+      "content": "import { Button } from \"@/components/ui/button\"\r\n\r\nexport function HelloWorld() {\r\n  return <Button>Hello World</Button>\r\n}\r\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:block"
+}

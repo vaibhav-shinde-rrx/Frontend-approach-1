@@ -27,6 +27,10 @@ Auto-generated from all feature plans. Last updated: 2026-03-06
 - Python 3.12+ (backend; constitution and project) + FastAPI, SQLModel, Pydantic v2, PyJWT, passlib[bcrypt], SQLAlchemy 2.x (async), asyncpg, Alembic (007-user-management-api)
 - PostgreSQL 16+; existing LDM tables (tenants, users, tenant_users, user_groups, user_group_users, roles, group_roles, role_module_permissions, module_permissions, audit_log) (007-user-management-api)
 - Python 3.12+ (backend), TypeScript strict (frontend) + FastAPI, SQLModel, Pydantic v2, PyJWT, passlib[bcrypt], SQLAlchemy 2.x (async), asyncpg, Alembic (backend); React 18+, Vite, TanStack Router, TanStack Query (frontend) (007-user-management-api)
+- TypeScript ~5.6 (strict), Node 20 LTS + React 18.3, Vite 6, TanStack Router 1.x, TanStack Query 5.x, Tailwind CSS (008-ui-foundation)
+- N/A (no new persistence) (008-ui-foundation)
+- TypeScript ~5.6 (strict), React 18.3 + Vite 6, TanStack Router, TanStack Query, shadcn/ui, Tailwind CSS, lucide-react (009-login-landing-page)
+- Browser session state for auth tokens/session material (implementation detail finalized in tasks; no persistent plaintext secrets) (009-login-landing-page)
 
 - Python 3.12+ (backend), TypeScript (strict) (frontend) + FastAPI, Pydantic v2, uv (backend); React 18+, Vite, Tailwind CSS, shadcn/ui, TanStack Router, TanStack Query (frontend) (001-foundation-scaffold)
 
@@ -47,9 +51,9 @@ cd src; pytest; ruff check .
 Python 3.12+ (backend), TypeScript (strict) (frontend): Follow standard conventions
 
 ## Recent Changes
-- 007-user-management-api: Added [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION] + [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-- 007-user-management-api: Added Python 3.12+ (backend), TypeScript strict (frontend) + FastAPI, SQLModel, Pydantic v2, PyJWT, passlib[bcrypt], SQLAlchemy 2.x (async), asyncpg, Alembic (backend); React 18+, Vite, TanStack Router, TanStack Query (frontend)
-- 007-user-management-api: Added Python 3.12+ (backend; constitution and project) + FastAPI, SQLModel, Pydantic v2, PyJWT, passlib[bcrypt], SQLAlchemy 2.x (async), asyncpg, Alembic
+- 009-login-landing-page: Added TypeScript ~5.6 (strict), React 18.3 + Vite 6, TanStack Router, TanStack Query, shadcn/ui, Tailwind CSS, lucide-react
+- 009-login-landing-page: Added [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION] + [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+- 008-ui-foundation: Added TypeScript ~5.6 (strict), Node 20 LTS + React 18.3, Vite 6, TanStack Router 1.x, TanStack Query 5.x, Tailwind CSS
 
 
 <!-- MANUAL ADDITIONS START -->

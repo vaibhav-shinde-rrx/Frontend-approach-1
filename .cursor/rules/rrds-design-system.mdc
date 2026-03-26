@@ -1,0 +1,333 @@
+---
+description: RRDS design system and component library rules. Applied automatically to every frontend task.
+alwaysApply: true
+---
+
+# RRDS — Regal Rexnord Design System Rules
+> Source of truth: `.specify/memory/design-system.md`  
+> Constitution: `.specify/memory/constitution.md` Principle XVI  
+> Component library: shadcn/ui (current) → RRDS registry (future)
+
+You are building UI for an industrial equipment management platform (Regal Rexnord / Perceptiv).
+Every frontend task MUST follow these rules without exception.
+
+---
+
+## Step 0 — Before Writing Any Frontend Code
+
+Read `.specify/memory/design-system.md` in full if you have not already done so this session.
+That file is the single source of truth for all visual decisions.
+These rules are a summary — when in doubt, the full design-system.md wins.
+
+---
+
+## Step 1 — Component Library Protocol (MCP First)
+
+Before writing any component, follow this exact sequence:
+
+```
+1. Query MCP: "list all available components in this project"
+2. For each component you need: query MCP to get its exact props and variants
+3. Check if it is installed in frontend/src/components/ui/
+4. If NOT installed: run npx shadcn@latest add {name} FIRST
+5. Write code using ONLY the API returned by MCP — no guessing variant names
+6. Log the MCP queries in .specify/memory/component-library-insights.md
+```
+
+Never write a component by memory. Always confirm via MCP.
+Never import from any path other than `@/components/ui/{component}`.
+
+---
+
+## Step 2 — Token Rules (Zero Tolerance)
+
+### NEVER use any of these:
+```
+Raw hex:          #002F6C  #FFFFFF  #78BE20  #005EB8  #DC2626
+Raw rgb/rgba:     rgb(...)  rgba(...)
+Inline styles:    style={{ color: '...' }}  style={{ background: '...' }}
+Arbitrary values: bg-[#002F6C]  p-[17px]  gap-[13px]  text-[14px]
+Raw Tailwind:     bg-blue-700  bg-green-500  text-gray-400  bg-slate-900
+```
+
+### ALWAYS use semantic tokens:
+
+| Need | Use This | Never This |
+|---|---|---|
+| Page background | `bg-background` | `bg-slate-50`, `bg-white`, `bg-[#F5F7FA]` |
+| Card surface | `bg-card` | `bg-white`, `bg-[#fff]` |
+| Primary navy | `bg-primary` / `text-primary` | `bg-[#002F6C]`, `bg-navy` |
+| Primary foreground | `text-primary-foreground` | `text-white` on primary |
+| Secondary blue | `bg-secondary` / `text-secondary` | `bg-[#005EB8]`, `bg-blue-700` |
+| Default text | `text-foreground` | `text-gray-900`, `text-[#1F2937]` |
+| Subdued text | `text-muted-foreground` | `text-gray-400`, `text-gray-500` |
+| Light bg | `bg-muted` / `bg-accent` | `bg-blue-50`, `bg-[#E6F0FA]` |
+| Success | `bg-success text-white` | `bg-green-500`, `bg-[#78BE20]` |
+| Warning | `bg-warning text-white` | `bg-yellow-400`, `bg-amber-500` |
+| Error | `bg-destructive` / `text-destructive` | `bg-red-600`, `bg-[#DC2626]` |
+| Borders | `border-border` | `border-gray-200`, `border-[#E5E7EB]` |
+| Input borders | `border-input` | `border-gray-300` |
+| Focus ring | `ring-ring` | `ring-blue-500` |
+| Sidebar bg | `bg-sidebar-background` | any raw value |
+
+---
+
+## Step 3 — Spacing Rules
+
+Base unit is 8px. Only use these Tailwind values:
+
+| Tailwind | px | Use for |
+|---|---|---|
+| `p-0.5` / `gap-0.5` | 2px | Hairline only |
+| `p-1` / `gap-1` | 4px | Tight inline |
+| `p-2` / `gap-2` | 8px | Icon-to-text, compact |
+| `p-3` / `gap-3` | 12px | Compact component padding |
+| `p-4` / `gap-4` | 16px | Default component padding |
+| `p-6` / `gap-6` | 24px | Card padding, section gaps |
+| `p-8` / `gap-8` | 32px | Section padding |
+| `p-12` / `gap-12` | 48px | Large section margins |
+| `p-16` / `gap-16` | 64px | Page-level spacing |
+
+Never use `p-5`, `p-7`, `p-9`, `p-10`, `p-11` — these break the 8px grid.
+Never use arbitrary spacing: `p-[17px]`, `mt-[22px]`, `gap-[13px]`.
+
+---
+
+## Step 4 — Typography Rules
+
+```tsx
+// Page title
+<h1 className="text-3xl font-bold tracking-tight text-foreground">Title</h1>
+// or
+<h1 className="rrds-page-title">Title</h1>
+
+// Page subtitle
+<p className="text-base text-muted-foreground">Subtitle</p>
+// or
+<p className="rrds-page-subtitle">Subtitle</p>
+
+// Section heading
+<h2 className="text-xl font-semibold tracking-tight text-foreground">Section</h2>
+
+// Card title
+<h3 className="text-2xl font-semibold">Card Title</h3>
+
+// Labels
+<span className="text-sm font-medium text-foreground">Label</span>
+
+// Body text
+<p className="text-base text-foreground">Body</p>
+
+// Small / helper
+<p className="text-sm text-muted-foreground">Helper text</p>
+
+// Captions
+<span className="text-xs text-muted-foreground">Caption</span>
+```
+
+Never use `font-size` in inline styles. Never use arbitrary text sizes.
+
+---
+
+## Step 5 — Layout Shell (Use for Every Page)
+
+```tsx
+// Page wrapper — always
+<div className="flex flex-col gap-6 p-6">
+
+  {/* Breadcrumb */}
+  <Breadcrumb>
+    <BreadcrumbList>
+      <BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem><BreadcrumbPage>Current Page</BreadcrumbPage></BreadcrumbItem>
+    </BreadcrumbList>
+  </Breadcrumb>
+
+  {/* Page header */}
+  <div className="flex items-center justify-between">
+    <div>
+      <h1 className="rrds-page-title">Page Title</h1>
+      <p className="rrds-page-subtitle">Description of this page</p>
+    </div>
+    <div className="flex gap-2">
+      <Button variant="outline">Secondary Action</Button>
+      <Button>Primary Action</Button>
+    </div>
+  </div>
+
+  {/* Page content here */}
+</div>
+```
+
+---
+
+## Step 6 — Required States for Every Interactive Component
+
+Every component that shows data MUST have all 4 states:
+
+```tsx
+// Loading state
+{isLoading && (
+  <div className="space-y-3">
+    <Skeleton className="h-10 w-full" />
+    <Skeleton className="h-10 w-full" />
+    <Skeleton className="h-10 w-3/4" />
+  </div>
+)}
+
+// Empty state
+{!isLoading && items.length === 0 && (
+  <div className="flex flex-col items-center justify-center py-16 text-center">
+    <Inbox className="h-12 w-12 text-muted-foreground mb-4" />
+    <h3 className="text-lg font-semibold mb-2">No items found</h3>
+    <p className="text-muted-foreground mb-6 max-w-sm">Description + action suggestion</p>
+    <Button>Primary Action</Button>
+  </div>
+)}
+
+// Error state
+{isError && (
+  <div className="flex flex-col items-center justify-center py-16 text-center">
+    <AlertCircle className="h-12 w-12 text-destructive mb-4" />
+    <h3 className="text-lg font-semibold mb-2">Something went wrong</h3>
+    <p className="text-muted-foreground mb-6">Unable to load data. Please try again.</p>
+    <Button variant="outline" onClick={retry}>Retry</Button>
+  </div>
+)}
+
+// Data state — the actual content
+{!isLoading && !isError && items.length > 0 && (
+  // render content
+)}
+```
+
+---
+
+## Step 7 — Icon Rules
+
+```tsx
+import { Search, Plus, MoreHorizontal, AlertCircle, Inbox } from "lucide-react"
+
+// Sizes
+h-4 w-4   // 16px — inline, inside buttons
+h-5 w-5   // 20px — navigation items  
+h-6 w-6   // 24px — section headers
+h-8 w-8   // 32px — empty state icons
+h-12 w-12 // 48px — hero / illustration icons
+
+// Color
+text-muted-foreground  // decorative icons
+text-foreground        // actionable icons
+text-destructive       // error icons
+text-primary           // branded icons
+
+// Accessibility — always on icon-only buttons
+<Button size="icon" variant="ghost" aria-label="More options">
+  <MoreHorizontal className="h-4 w-4" />
+</Button>
+```
+
+Only lucide-react. Never heroicons, feather, fontawesome, or inline SVG.
+
+---
+
+## Step 8 — Form Pattern (React Hook Form + Zod)
+
+Always use this pattern for forms. Never use raw `<form>` with uncontrolled inputs.
+
+```tsx
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import * as z from "zod"
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
+
+const schema = z.object({
+  fieldName: z.string().min(1, "Field is required"),
+})
+
+const form = useForm<z.infer<typeof schema>>({
+  resolver: zodResolver(schema),
+  defaultValues: { fieldName: "" },
+})
+
+<Form {...form}>
+  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <FormField
+      control={form.control}
+      name="fieldName"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Field Label</FormLabel>
+          <FormControl><Input {...field} /></FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+    <div className="flex gap-2 justify-end">
+      <Button type="button" variant="outline">Cancel</Button>
+      <Button type="submit">Save</Button>
+    </div>
+  </form>
+</Form>
+```
+
+---
+
+## Step 9 — New Shared Component Protocol
+
+When a visual reference requires something not in shadcn/ui:
+
+```
+1. STOP — do not build a styled <div> with hardcoded values
+2. Create: frontend/src/components/shared/{name}/{ComponentName}.tsx
+3. Use ONLY: @/components/ui/* imports + RRDS tokens
+4. Create: frontend/src/components/shared/{name}/README.md
+5. Log in: .specify/memory/component-library-insights.md under "Gaps Found"
+6. Import in feature from: @/components/shared/{name}/{ComponentName}
+```
+
+---
+
+## Step 10 — cn() for All Class Merges
+
+```tsx
+import { cn } from "@/lib/utils"
+
+// Always — never string concatenation
+<div className={cn("base-class", condition && "conditional-class", className)} />
+
+// Never
+<div className={"base-class " + (condition ? "conditional-class" : "")} />
+```
+
+---
+
+## Accessibility Checklist (check before completing any task)
+
+- [ ] All form inputs have `<Label htmlFor="">` 
+- [ ] All icon-only buttons have `aria-label`
+- [ ] All images have `alt` text
+- [ ] Focus rings present: `focus-visible:ring-2 ring-ring ring-offset-2`
+- [ ] Disabled state: `disabled:opacity-50 disabled:pointer-events-none`
+- [ ] No `<div>` or `<span>` used for interactive elements
+- [ ] Color contrast: 4.5:1 for normal text, 3:1 for large text (tokens ensure this)
+- [ ] Touch targets: minimum 44×44px for all interactive elements
+
+---
+
+## PR Self-Check (before finishing any implementation task)
+
+Search the entire changed files for any of these — if found, fix before submitting:
+
+```bash
+# These must return zero results
+grep -r "#[0-9a-fA-F]\{3,6\}" frontend/src/
+grep -r "rgb(" frontend/src/
+grep -r "rgba(" frontend/src/
+grep -r "style={{" frontend/src/
+grep -r "bg-\[" frontend/src/
+grep -r "text-\[" frontend/src/
+grep -r "p-\[" frontend/src/
+grep -r "gap-\[" frontend/src/
+```

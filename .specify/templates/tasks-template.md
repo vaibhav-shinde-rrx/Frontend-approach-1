@@ -21,7 +21,11 @@ description: "Task list template for feature implementation"
 ## Path Conventions
 
 - **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
+- **Web app**: `backend/app/` (or `backend/src/` per plan), `frontend/src/`
+- **Frontend UI (Principle XVI)**: Primitives ONLY in `frontend/src/components/ui/` (import
+  `@/components/ui/{name}`). Approved compositions in `frontend/src/components/shared/{name}/`
+  (each with `README.md`). Log MCP usage and token mapping in
+  `.specify/memory/component-library-insights.md` per session.
 - **Mobile**: `api/src/`, `ios/src/` or `android/src/`
 - Paths shown below assume single project - adjust based on plan.md structure
 
